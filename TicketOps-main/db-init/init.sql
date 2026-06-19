@@ -1,0 +1,2 @@
+CREATE DATABASE ticket_db;
+CREATE DATABASE support_db;

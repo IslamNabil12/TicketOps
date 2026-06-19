@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reporting-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reporting-service
+  template:
+    metadata:
+      labels:
+        app: reporting-service
+    spec:
+      containers:
+      - name: reporting-service
+        image: reporting-service:latest
+        imagePullPolicy: Never
+        env:
+        - name: TICKET_SERVICE_URL
+          value: "http://ticket-service:8000/tickets"
+        ports:
+        - containerPort: 8000

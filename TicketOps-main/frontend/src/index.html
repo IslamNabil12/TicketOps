@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicketOps | Premium Support</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="glass-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 9V5.25A2.25 2.25 0 0 1 4.25 3h15.5A2.25 2.25 0 0 1 22 5.25V9a2 2 0 0 0 0 4v3.75A2.25 2.25 0 0 1 19.75 21H4.25A2.25 2.25 0 0 1 2 18.75V13a2 2 0 0 0 0-4Z"></path>
+                        <path d="M9 3v18"></path>
+                        <path d="m14 8 3 3-3 3"></path>
+                    </svg>
+                </div>
+                <h1>Ticket<span>Ops</span></h1>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-target="customer-portal">Customer Portal</button>
+                <button class="tab-btn" data-target="agent-portal">Agent Portal</button>
+                <button class="tab-btn" data-target="dashboard">Analytics</button>
+            </nav>
+        </header>
+
+        <main class="content-area">
+            <!-- Customer Portal -->
+            <section id="customer-portal" class="view-section active">
+                <div class="split-layout">
+                    <div class="glass-card form-card">
+                        <h2>Submit a Request</h2>
+                        <p class="subtitle">Describe your issue and we'll help you out.</p>
+                        <form id="create-ticket-form">
+                            <div class="input-group">
+                                <label for="ticket-title">Title</label>
+                                <input type="text" id="ticket-title" required placeholder="E.g., Cannot access dashboard">
+                            </div>
+                            <div class="input-group">
+                                <label for="ticket-desc">Description</label>
+                                <textarea id="ticket-desc" rows="5" required placeholder="Provide details about the issue..."></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <span>Submit Ticket</span>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            </button>
+                        </form>
+                        <div id="customer-alert" class="alert hidden"></div>
+                    </div>
+                    
+                    <div class="glass-card list-card">
+                        <div class="card-header">
+                            <h2>My Tickets</h2>
+                            <button class="btn-icon" onclick="fetchCustomerTickets()" title="Refresh">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                            </button>
+                        </div>
+                        <div class="ticket-list" id="customer-ticket-list">
+                            <div class="loading-state">Loading tickets...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agent Portal -->
+            <section id="agent-portal" class="view-section">
+                <div class="glass-card full-card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Agent Workspace</h2>
+                            <p class="subtitle">Manage and resolve active support tickets.</p>
+                        </div>
+                        <div class="actions">
+                            <select id="agent-id-input" class="small-input agent-select-top">
+                                <option value="Seif">Seif</option>
+                                <option value="Islam">Islam</option>
+                                <option value="Amr">Amr</option>
+                                <option value="AhmedMahmoud">AhmedMahmoud</option>
+                                <option value="Seif Ehab">Seif Ehab</option>
+                                <option value="AhmedHesham">AhmedHesham</option>
+                            </select>
+                            <button class="btn-icon" onclick="fetchAgentTickets()" title="Refresh List">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="glass-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Change Status</th>
+                                    <th>Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody id="agent-ticket-tbody">
+                                <tr><td colspan="6" class="text-center py-4">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Portal -->
+            <section id="dashboard" class="view-section">
+
+                <!-- Header -->
+                <div class="analytics-header glass-card">
+                    <div>
+                        <h2>Analytics Overview</h2>
+                        <p class="subtitle">A live summary of all support tickets in the system.</p>
+                    </div>
+                    <button class="btn-secondary" onclick="fetchMetrics()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="dashboard-grid">
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon open">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Open</h3>
+                            <div class="stat-value" id="stat-open">--</div>
+                            <div class="stat-label">Awaiting action</div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon progress">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3>In Progress</h3>
+                            <div class="stat-value" id="stat-progress">--</div>
+                            <div class="stat-label">Being handled</div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon resolved">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Resolved</h3>
+                            <div class="stat-value" id="stat-resolved">--</div>
+                            <div class="stat-label">Closed successfully</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card stat-card">
+                        <div class="stat-icon total">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total</h3>
+                            <div class="stat-value" id="stat-total">--</div>
+                            <div class="stat-label">All time tickets</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Distribution Bar -->
+                <div class="glass-card full-card mt-6">
+                    <div class="card-header">
+                        <h2>Ticket Distribution</h2>
+                    </div>
+                    <div class="distribution-bar-wrap">
+                        <div class="distribution-bar" id="distribution-bar">
+                            <div class="dist-segment dist-open" id="dist-open" title="Open"></div>
+                            <div class="dist-segment dist-progress" id="dist-progress" title="In Progress"></div>
+                            <div class="dist-segment dist-resolved" id="dist-resolved" title="Resolved"></div>
+                        </div>
+                    </div>
+                    <div class="distribution-legend">
+                        <span class="legend-dot open"></span> Open
+                        <span class="legend-dot progress" style="margin-left:1.5rem;"></span> In Progress
+                        <span class="legend-dot resolved" style="margin-left:1.5rem;"></span> Resolved
+                    </div>
+                </div>
+
+                <!-- Recent Tickets Table -->
+                <div class="glass-card full-card mt-6">
+                    <div class="card-header">
+                        <h2>Recent Tickets</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="glass-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-ticket-tbody">
+                                <tr><td colspan="4" class="text-center py-4">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

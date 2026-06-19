@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: support-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: support-service
+  template:
+    metadata:
+      labels:
+        app: support-service
+    spec:
+      containers:
+      - name: support-service
+        image: support-service:latest
+        imagePullPolicy: Never
+        env:
+        - name: DATABASE_URL
+          value: "postgresql://postgres:postgres@postgres:5432/support_db"
+        - name: TICKET_SERVICE_URL
+          value: "http://ticket-service:8000/tickets"
+        - name: NOTIFICATION_SERVICE_URL
+          value: "http://notification-service:8000/notify"
+        ports:
+        - containerPort: 8000

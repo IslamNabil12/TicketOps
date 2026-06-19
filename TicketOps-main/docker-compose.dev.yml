@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ticket-service:
+    build: ./ticket-service
+    ports:
+      - "8001:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ticket_db
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8000/notify
+    depends_on:
+      postgres:
+        condition: service_healthy
+      notification-service:
+        condition: service_started
+
+  support-service:
+    build: ./support-service
+    ports:
+      - "8002:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/support_db
+      - TICKET_SERVICE_URL=http://ticket-service:8000/tickets
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8000/notify
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ticket-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+
+  reporting-service:
+    build: ./reporting-service
+    ports:
+      - "8003:8000"
+    environment:
+      - TICKET_SERVICE_URL=http://ticket-service:8000/tickets
+    depends_on:
+      ticket-service:
+        condition: service_started
+
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "8004:8000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      ticket-service:
+        condition: service_started
+      support-service:
+        condition: service_started
+      reporting-service:
+        condition: service_started
+
+volumes:
+  postgres_data:
